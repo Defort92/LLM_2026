@@ -115,6 +115,8 @@ def build(n):
     sections = [("Введение", [])]
     tables, streams = [], []
     for cell in cells:
+        if "manual-query" in cell.get("metadata", {}).get("tags", []):
+            continue
         source = "".join(cell["source"])
         if cell["cell_type"] == "markdown":
             source = re.sub(r"^# .*?$|^\[Задание\].*?$", "", source, flags=re.M)

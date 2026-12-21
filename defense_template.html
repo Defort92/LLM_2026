@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Защита · ЛР 4–6</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142d40;background:#112537;font:normal min(2vw,3.55vh)/1.32 "Segoe UI",sans-serif;display:grid;place-items:center;min-height:100dvh}
+body{--ink:#08685e;--tint:#e1f4ec}
+body[data-lab="5"]{--ink:#663ea3;--tint:#efe9ff}
+body[data-lab="6"]{--ink:#a33d17;--tint:#ffede1}
+main{width:min(100vw,177.7778vh);aspect-ratio:16/9;background:#fff;display:grid;grid-template-rows:10% 80% 10%;padding:0 4.2%;position:relative}
+nav,footer{display:flex;align-items:center;gap:.65em;font-size:.68em}
+nav{color:var(--ink);font-weight:650}
+nav span{margin-left:auto;letter-spacing:.04em}
+button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:.32em .65em;border-radius:.32em}
+button:hover,button:focus-visible{background:var(--tint);color:var(--ink)}
+button[aria-current=true]{background:var(--ink);color:white}
+button:disabled{opacity:.3;cursor:default}
+section:not([hidden]){display:grid;grid-template-rows:auto auto 1fr auto;min-height:0;gap:.4em;padding:.35em 0}
+h1,p{margin:0}
+h1{font-size:1.75em;line-height:1.13;letter-spacing:-.037em}
+p{font-size:.92em;color:#455b6b}
+.exhibit{display:grid;min-height:0;align-items:center}
+img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.exhibit>img{position:absolute;inset:0;cursor:zoom-in}
+.exhibit{position:relative}
+table{width:100%;border-collapse:collapse;font-size:.95em;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.6em .7em;border-bottom:1px solid #d5dfe6}
+th{font-weight:600;color:#526773;font-size:.85em}
+td:first-child{font-weight:600}
+.selected{color:var(--ink);background:var(--tint);font-weight:650}
+.note{border-left:.21em solid var(--ink);padding-left:.8em;color:var(--ink);font-weight:600}
+footer{border-top:1px solid #dde4e8;color:#395267}
+#count{margin-left:auto;font-variant-numeric:tabular-nums}
+#prev,#next{font-size:1.4em;padding:.03em .55em}
+#progress{position:absolute;height:4px;bottom:0;background:var(--ink)}
+dialog{padding:0;border:0;width:94vw;max-width:94vw;color:#142d40;font-size:18px}
+dialog::backdrop{background:#071d30bb}
+dialog header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;background:#142d40;color:white;padding:.5em 1em}
+#source{padding:0 1.4em 1em}
+dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f4f6;padding:1em;font:16px/1.45 Consolas,monospace}
+dialog pre.output{background:var(--tint)}
+dialog .scroll{overflow:auto}
+dialog img{height:auto;max-height:76vh}
+@media(max-aspect-ratio:1/1){
+body{font-size:4vw}main{min-height:100dvh;aspect-ratio:auto;grid-template-rows:auto 1fr auto}
+nav,footer{font-size:.85em;flex-wrap:wrap;padding:.8em 0}nav span{display:none}
+.exhibit{min-height:32vh;overflow:auto}th,td{padding:.35em}
+}
+@media print{
+@page{size:16in 9in;margin:0}
+main,body{display:block;width:100%;padding:0;background:white;font-size:28px}
+nav,footer,#progress,dialog{display:none}
+section,section[hidden],section:not([hidden]){display:grid;grid-template-rows:auto auto 1fr auto;gap:.6em;padding:4%;height:9in;break-after:page}
+}
+</style></head>
+<body>
+<main>
+<nav><button data-jump="4">ЛР 4</button><button data-jump="5">ЛР 5</button><button data-jump="6">ЛР 6</button><span id="topic"></span></nav>
+<!--SLIDES-->
+<footer><button id="code">Код и вывод</button><button id="full">На весь экран</button>
+<span id="count"></span><button aria-label="Назад" id="prev">←</button><button aria-label="Далее" id="next">→</button></footer>
+<div id="progress"></div>
+</main>
+<dialog><header>Сохранённые результаты<button id="close">Закрыть · Esc</button></header><div id="source"></div></dialog>
+<script>
+const $=s=>document.querySelector(s), slides=[...document.querySelectorAll('section')];
+const topics={4:'SberQuAD  /  E5 + BM25',5:'DailyDialog  /  Qwen2.5 + LoRA',6:'Qwen2.5  /  Qdrant + HTTP API'};
+let current=0;
+function show(i){
+ current=Math.max(0,Math.min(slides.length-1,i));
+ slides.forEach((s,j)=>s.hidden=j!==current);
+ const lab=slides[current].dataset.lab;
+ document.body.dataset.lab=lab;
+ $('#topic').textContent=topics[lab];
+ document.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-current',b.dataset.jump===lab));
+ $('#count').textContent=(current+1)+' / '+slides.length;
+ $('#progress').style.width=((current+1)/slides.length*100)+'%';
+ $('#prev').disabled=!current;
+ $('#next').disabled=current===slides.length-1;
+ location.replace('#'+(current+1));
+}
+function fromHash(){show(parseInt(location.hash.slice(1),10)-1||0)}
+addEventListener('hashchange',fromHash);
+fromHash();
+for(const b of document.querySelectorAll('[data-jump]'))
+ b.onclick=()=>show(slides.findIndex(s=>s.dataset.lab===b.dataset.jump));
+$('#prev').onclick=()=>show(current-1);
+$('#next').onclick=()=>show(current+1);
+const modal=$('dialog');
+function inspect(...nodes){
+ $('#source').replaceChildren(...nodes.map(n=>n.cloneNode(true)));
+ modal.showModal();
+ modal.scrollTop=0;
+}
+$('#code').onclick=()=>inspect(...slides[current].dataset.cells.split(' ').map(id=>$('#'+id).content));
+$('#close').onclick=()=>modal.close();
+document.querySelectorAll('.exhibit img').forEach(img=>img.onclick=()=>inspect(img));
+$('#full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{$('#full').textContent='Нажмите F11'}
+};
+document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Выйти из показа':'На весь экран';
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ const moves={ArrowRight:current+1,PageDown:current+1,' ':current+1,ArrowLeft:current-1,PageUp:current-1,Home:0,End:slides.length-1};
+ if(Object.hasOwn(moves,e.key)){e.preventDefault();show(moves[e.key])}
+ if(['4','5','6'].includes(e.key))$('[data-jump="'+e.key+'"]').click();
+});
+</script></body></html>
